@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday! ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@300;500;700&family=Sacramento&display=swap" rel="stylesheet">
+    <style>
+        /* --- GLOBAL STYLES --- */
+        :root {
+            --bg-dark: #1a0b2e;
+            --bg-purple: #2d1b4e;
+            --bg-pink: #432c7a;
+            --primary-pink: #ff7eb3;
+            --primary-blue: #7afcff;
+            --gold: #ffd700;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            font-family: 'Quicksand', sans-serif;
+            color: white;
+        }
+
+        #app {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        /* --- PARTICLES & BACKGROUND --- */
+        .sparkle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatUp linear forwards;
+            box-shadow: 0 0 10px white, 0 0 20px var(--primary-pink);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+        }
+
+        /* --- SCENE MANAGEMENT --- */
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease, transform 1s ease;
+            transform: scale(0.9);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .scene.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 3rem;
+            color: var(--primary-pink);
+            text-shadow: 0 0 15px rgba(255, 126, 179, 0.6);
+            margin: 0;
+        }
+
+        h2 {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .glowing-text {
+            text-shadow: 0 0 10px #fff, 0 0 20px #ff00de, 0 0 30px #ff00de;
+        }
+
+        /* --- SCENE 1: OPENING --- */
+        .btn-start {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #ff7eb3, #ff758c);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-family: 'Pacifico', cursive;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 117, 140, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(255, 117, 140, 0.8); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- SCENE 2: CALENDAR --- */
+        .calendar-card {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 20px;
+            border-radius: 15px;
+            width: 280px;
+            transform: rotate(-5deg);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+        .cal-month { font-weight: bold; font-size: 1.5rem; color: #ff758c; text-transform: uppercase; }
+        .cal-day { font-size: 5rem; font-weight: 700; color: #333; line-height: 1; margin: 10px 0; }
+        .cal-year { font-size: 1.5rem; color: #888; }
+        .star-msg { margin-top: 30px; font-size: 2rem; color: var(--primary-blue); }
+
+        /* --- SCENE 3: CAKE (CSS ART) --- */
+        .cake-container { position: relative; width: 300px; height: 300px; display: flex; justify-content: center; align-items: flex-end; }
+        .plate { width: 280px; height: 10px; background: #eee; border-radius: 10px; position: absolute; bottom: 0; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .layer { position: absolute; width: 200px; height: 70px; background: #5D4037; border-radius: 10px 10px 5px 5px; bottom: 10px; z-index: 1; }
+        .layer-top { width: 160px; height: 60px; bottom: 80px; z-index: 2; }
+        .icing { position: absolute; top: 0; left: 0; width: 100%; height: 30px; background: #8e5845; border-radius: 10px 10px 0 0; }
+        .drip {
+            width: 20px; height: 20px; background: #8e5845; border-radius: 0 0 10px 10px;
+            position: absolute; top: 25px;
+        }
+        .drip:nth-child(1) { left: 10px; height: 25px; }
+        .drip:nth-child(2) { left: 40px; height: 15px; }
+        .drip:nth-child(3) { left: 70px; height: 35px; }
+        .drip:nth-child(4) { left: 110px; height: 20px; }
+        .drip:nth-child(5) { right: 20px; height: 30px; }
+        
+        .sprinkle { position: absolute; width: 6px; height: 6px; border-radius: 50%; opacity: 0; animation: fadeSprinkle 0.5s forwards; }
+        .candle {
+            width: 10px; height: 40px; background: linear-gradient(#ff9a9e, #fad0c4);
+            position: absolute; bottom: 140px; left: 50%; transform: translateX(-50%);
+            border-radius: 5px; z-index: 3;
+        }
+        .flame {
+            width: 12px; height: 18px; background: #ff9800; border-radius: 50% 50% 20% 20%;
+            position: absolute; top: -18px; left: -1px;
+            animation: flicker 0.1s infinite alternate;
+            box-shadow: 0 0 10px #ff9800, 0 0 20px #ff5722;
+        }
+        .cake-number {
+            position: absolute; bottom: 180px; font-family: 'Pacifico'; font-size: 3rem; color: #fff;
+            text-shadow: 0 0 10px #ff00de; z-index: 4; opacity: 0;
+            transform: translateY(20px); transition: all 1s;
+        }
+
+        @keyframes flicker { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
+        @keyframes fadeSprinkle { to { opacity: 1; } }
+
+        /* --- SCENE 4: TIMELINE (ROADMAP) --- */
+        .timeline-container {
+            width: 90%; max-width: 400px; height: 80vh;
+            position: relative;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .line {
+            position: absolute; left: 20px; top: 0; bottom: 0; width: 4px;
+            background: linear-gradient(to bottom, #7afcff, #ff7eb3);
+            border-radius: 2px;
+        }
+        .year-node {
+            display: flex; align-items: center; margin: 20px 0; opacity: 0; transform: translateX(-20px);
+            transition: all 0.5s ease;
+        }
+        .dot {
+            width: 20px; height: 20px; background: #fff; border-radius: 50%;
+            border: 4px solid #ff7eb3; box-shadow: 0 0 10px var(--primary-pink);
+            z-index: 2; margin-left: 10px; flex-shrink: 0;
+        }
+        .content {
+            margin-left: 20px; background: rgba(255,255,255,0.1); padding: 10px 15px;
+            border-radius: 10px; backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.2);
+            text-align: left;
+        }
+        .content b { display: block; color: var(--primary-blue); font-size: 1.2rem; }
+        .content span { font-size: 0.9rem; color: #eee; }
+
+        /* --- SCENE 5: PANDA --- */
+        .panda-svg { width: 200px; height: 200px; animation: wave 2s infinite ease-in-out; }
+        @keyframes wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(10deg); } }
+        .msg-box {
+            background: white; color: black; padding: 20px; border-radius: 20px;
+            margin-top: 20px; font-family: 'Pacifico'; font-size: 1.5rem;
+            position: relative;
+        }
+        .msg-box::after {
+            content: ''; position: absolute; top: -10px; left: 50%;
+            border-left: 10px solid transparent; border-right: 10px solid transparent;
+            border-bottom: 10px solid white; transform: translateX(-50%);
+        }
+
+        /* --- SCENE 6: LETTER --- */
+        .letter-container {
+            width: 85%; max-width: 500px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: left;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .typewriter-text {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #fff;
+            white-space: pre-wrap;
+        }
+        .cursor { display: inline-block; width: 2px; height: 1em; background: white; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* --- SCENE 7: OUTRO --- */
+        .outro-title { font-size: 3rem; color: var(--gold); }
+        .sub-outro { font-size: 1.2rem; margin-top: 20px; opacity: 0.8; }
+
+        /* HEART BURST */
+        .heart-burst {
+            position: fixed; font-size: 2rem;
+            animation: burstUp 1.5s forwards;
+            pointer-events: none;
+            z-index: 100;
+        }
+        @keyframes burstUp {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(-50%, -150px) scale(1.5); opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO (Optional, requires user interaction to play) -->
+    <!-- You can replace the src with a local file if you want -->
+    <audio id="bg-music" loop>
+        <source src="https://pixabay.com/music/pop-piano-moment-113426.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="app">
+        <!-- SCENE 1: Intro -->
+        <div id="scene-intro" class="scene active">
+            <h1 style="margin-bottom: 30px;">Hey Birthday Girl! 💖</h1>
+            <p style="margin-bottom: 40px;">I made something special for you...</p>
+            <button class="btn-start" onclick="startShow()">Tap to Open ✨</button>
+        </div>
+
+        <!-- SCENE 2: Calendar -->
+        <div id="scene-calendar" class="scene">
+            <div class="calendar-card">
+                <div class="cal-month">February</div>
+                <div class="cal-day">19</div>
+                <div class="cal-year">2008</div>
+            </div>
+            <div class="star-msg gfont">✨ A Star Was Born!! ✨</div>
+        </div>
+
+        <!-- SCENE 3: Cake -->
+        <div id="scene-cake" class="scene">
+            <div class="cake-container">
+                <div class="cake-number" id="cake-num">18</div>
+                <div class="candle">
+                    <div class="flame"></div>
+                </div>
+                <!-- Top Layer -->
+                <div class="layer layer-top" id="l-top">
+                    <div class="icing"></div>
+                    <div class="drip"></div><div class="drip"></div>
+                </div>
+                <!-- Bottom Layer -->
+                <div class="layer" id="l-bot">
+                    <div class="icing"></div>
+                    <div class="drip"></div><div class="drip"></div><div class="drip"></div><div class="drip"></div><div class="drip"></div>
+                </div>
+                <div class="plate"></div>
+            </div>
+            <h2 style="margin-top: 50px;">Make a Wish... 🎂</h2>
+        </div>
+
+        <!-- SCENE 4: Timeline -->
+        <div id="scene-timeline" class="scene">
+            <h2 style="margin-bottom: 20px; color: var(--primary-blue);">Our Journey 🚀</h2>
+            <div class="timeline-container" id="timeline-box">
+                <div class="line"></div>
+                <!-- Items injected via JS -->
+            </div>
+        </div>
+
+        <!-- SCENE 5: Panda -->
+        <div id="scene-panda" class="scene">
+            <!-- SVG Panda Face -->
+            <svg class="panda-svg" viewBox="0 0 200 200">
+                <circle cx="100" cy="110" r="60" fill="white" stroke="#333" stroke-width="3"/>
+                <!-- Ears -->
+                <circle cx="50" cy="60" r="20" fill="#333"/>
+                <circle cx="150" cy="60" r="20" fill="#333"/>
+                <!-- Eyes -->
+                <ellipse cx="80" cy="100" rx="12" ry="18" fill="#333"/>
+                <ellipse cx="120" cy="100" rx="12" ry="18" fill="#333"/>
+                <circle cx="82" cy="95" r="3" fill="white"/>
+                <circle cx="122" cy="95" r="3" fill="white"/>
+                <!-- Nose -->
+                <ellipse cx="100" cy="115" rx="8" ry="5" fill="#333"/>
+                <!-- Mouth -->
+                <path d="M90 125 Q100 135 110 125" stroke="#333" stroke-width="2" fill="none"/>
+                <!-- Blush -->
+                <circle cx="70" cy="120" r="8" fill="#ffb6c1" opacity="0.6"/>
+                <circle cx="130" cy="120" r="8" fill="#ffb6c1" opacity="0.6"/>
+                <!-- Party Hat -->
+                <polygon points="70,70 100,20 130,70" fill="#ff7eb3" stroke="#fff" stroke-width="2"/>
+            </svg>
+            <div class="msg-box">
+                Happy Birthday 💙<br>
+                <span style="font-size: 1rem; color: #555;">You make everything brighter!</span>
+            </div>
+        </div>
+
+        <!-- SCENE 6: Letter -->
+        <div id="scene-letter" class="scene">
+            <h2 style="font-family: 'Sacramento', cursive; font-size: 2.5rem; color: var(--primary-pink); margin-bottom: 10px;">Happy Birthday meri jaan 🎂✨</h2>
+            <div class="letter-container">
+                <div id="typewriter" class="typewriter-text"></div><span class="cursor"></span>
+            </div>
+        </div>
+
+        <!-- SCENE 7: Outro -->
+        <div id="scene-outro" class="scene">
+            <h1 class="outro-title">Forever & Always</h1>
+            <p class="glowing-text" style="font-size: 2rem;">9 Years of Friendship</p>
+            <div class="sub-outro">I love you! 💖</div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const timelineData = [
+            { year: '2017', title: 'Class 5th', text: 'We were strangers… unaware we\'d become everything.' },
+            { year: '2018', title: 'Class 6th', text: 'Classroom chaos. Bond slowly forming.' },
+            { year: '2019', title: 'Class 7th', text: 'Closer laughs. Friendship growing warmer.' },
+            { year: '2020', title: 'COVID Era', text: 'Distance made us stronger. Late chats & support.' },
+            { year: '2022', title: 'Class 10th', text: 'It was just us two. Cheering, supporting, never leaving.' },
+            { year: '2023', title: 'Class 11th', text: 'You became my backbone. My safe place.' },
+            { year: '2024', title: 'Class 12th', text: 'Farewell from school… but never from our hearts.' },
+            { year: '2025', title: 'Forever', text: 'Still here, still us. Growing stronger.' }
+        ];
+
+        const letterText = `From silly laughs to quiet moments, from classrooms to grown-up dreams, every memory with you is my comfort place. You’ve been my partner in crime, my safe space, and the one who always makes everything lighter just by being there.
+
+Thank you for growing with me, for understanding me without words, and for staying always. No matter how far life takes us, you’ll forever be my constant, my best friend, my home.
+
+Here’s to more laughter, more chaos, more memories, and a lifetime of us.
+
+I’m so lucky to have you. Always. 💖🌙
+
+Happy Birthday, my forever person, to the cutest & most favourite human 🤍`;
+
+        // --- GLOBAL UTILS ---
+        function createSparkles() {
+            const particle = document.createElement('div');
+            particle.classList.add('sparkle');
+            const size = Math.random() * 5 + 2;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.top = '100%';
+            particle.style.animationDuration = `${Math.random() * 3 + 2}s`;
+            particle.style.backgroundColor = Math.random() > 0.5 ? '#fff' : '#ff7eb3';
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 5000);
+        }
+        setInterval(createSparkles, 200);
+
+        function showScene(id) {
+            document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function createHeartBurst() {
+            for(let i=0; i<10; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = ['❤️','💖','✨','💙'][Math.floor(Math.random()*4)];
+                heart.classList.add('heart-burst');
+                heart.style.left = '50%';
+                heart.style.top = '50%';
+                heart.style.left = (50 + (Math.random() * 40 - 20)) + '%';
+                heart.style.animationDuration = (1 + Math.random()) + 's';
+                document.body.appendChild(heart);
+                setTimeout(()=>heart.remove(), 2000);
+            }
+        }
+
+        // --- TIMELINE SEQUENCER ---
+        async function runShow() {
+            // 1. Calendar (Hold for 3s)
+            showScene('scene-calendar');
+            await wait(4000);
+
+            // 2. Cake Build
+            showScene('scene-cake');
+            // Animate layers
+            const lBot = document.getElementById('l-bot');
+            const lTop = document.getElementById('l-top');
+            
+            lBot.style.transform = 'translateY(-100px)'; lBot.style.opacity = '0';
+            lTop.style.transform = 'translateY(-100px)'; lTop.style.opacity = '0';
+
+            await wait(500);
+            lBot.style.transition = 'all 0.8s';
+            lBot.style.transform = 'translateY(0)'; lBot.style.opacity = '1';
+            
+            await wait(800);
+            lTop.style.transition = 'all 0.8s';
+            lTop.style.transform = 'translateY(0)'; lTop.style.opacity = '1';
+            
+            // Sprinkles
+            for(let i=0; i<20; i++) {
+                const s = document.createElement('div');
+                s.className = 'sprinkle';
+                s.style.backgroundColor = ['#ff0', '#f0f', '#0ff'][Math.floor(Math.random()*3)];
+                s.style.left = Math.random() * 100 + '%';
+                s.style.top = Math.random() * 100 + '%';
+                document.querySelector('.cake-container').appendChild(s);
+            }
+            
+            await wait(1000);
+            document.getElementById('cake-num').style.opacity = '1';
+            document.getElementById('cake-num').style.transform = 'translateY(0)';
+            createHeartBurst();
+            
+            await wait(4000);
+
+            // 3. Timeline
+            showScene('scene-timeline');
+            const box = document.getElementById('timeline-box');
+            
+            for (const item of timelineData) {
+                // Remove previous active nodes to keep it clean (Zoom effect)
+                // OR Keep them for a list view. Let's keep them for a roadmap feel but scroll.
+                const node = document.createElement('div');
+                node.className = 'year-node';
+                node.innerHTML = `
+                    <div class="dot"></div>
+                    <div class="content">
+                        <b>${item.year} - ${item.title}</b>
+                        <span>${item.text}</span>
+                    </div>
+                `;
+                box.appendChild(node);
+                
+                // Trigger reflow
+                void node.offsetWidth;
+                node.style.opacity = '1';
+                node.style.transform = 'translateX(0)';
+                
+                // Scroll to bottom if needed
+                if(box.scrollHeight > box.clientHeight) {
+                     node.scrollIntoView({ behavior: 'smooth' });
+                }
+
+                await wait(2500); // Read time
+            }
+            await wait(1000);
+
+            // 4. Panda
+            showScene('scene-panda');
+            createHeartBurst();
+            await wait(4000);
+
+            // 5. Letter
+            showScene('scene-letter');
+            const typeBox = document.getElementById('typewriter');
+            let i = 0;
+            const speed = 40; 
+            
+            function typeWriter() {
+                if (i < letterText.length) {
+                    typeBox.innerHTML += letterText.charAt(i);
+                    i++;
+                    // Auto scroll
+                    const container = document.querySelector('.letter-container');
+                    container.scrollTop = container.scrollHeight;
+                    setTimeout(typeWriter, speed);
+                } else {
+                    setTimeout(() => {
+                        showScene('scene-outro');
+                        setInterval(createHeartBurst, 800);
+                    }, 5000);
+                }
+            }
+            typeWriter();
+        }
+
+        function wait(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function startShow() {
+            // Attempt to play audio
+            const audio = document.getElementById('bg-music');
+            audio.volume = 0.5;
+            audio.play().catch(e => console.log("Audio requires interaction"));
+            
+            runShow();
+        }
+
+    </script>
+</body>
+</html>
